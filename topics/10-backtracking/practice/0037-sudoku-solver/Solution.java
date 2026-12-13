@@ -1,0 +1,17 @@
+// 37. Sudoku Solver  (Hard)
+// https://leetcode.com/problems/sudoku-solver/
+// Topic: Backtracking · Hints: ../../HINTS.md#37
+//
+// Workflow
+//   1. Solve it on LeetCode (Java first).
+//   2. Paste your Accepted solution below and fill in the notes.
+//   3. On a review day re-solve it in another language:  ./run.sh new 37 js   (or py)
+//
+// Time:  O(?)
+// Space: O(?)
+// Pattern / key insight:
+//
+
+class Solution {
+    // paste your solution here
+}

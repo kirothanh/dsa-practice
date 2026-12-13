@@ -1,0 +1,24 @@
+/**
+ * @param {number[]} numbers
+ * @param {number} target
+ * @return {number[]}
+ */
+var twoSum = function (numbers, target) {
+  let l = 0, r = numbers.length - 1;
+  while (l < r) {
+    const sum = numbers[l] + numbers[r];
+    if (sum === target) return [l + 1, r + 1];
+    if (sum < target) l++;
+    else r--;
+  }
+  return [];
+};
+
+const test = require("node:test");
+const assert = require("node:assert");
+test("Two Sum II", () => {
+  assert.deepStrictEqual(twoSum([2, 7, 11, 15], 9), [1, 2]);
+  assert.deepStrictEqual(twoSum([2, 3, 4], 6), [1, 3]);
+  assert.deepStrictEqual(twoSum([-1, 0], -1), [1, 2]);
+  assert.deepStrictEqual(twoSum([1, 3, 4, 6, 8, 11, 15], 14), [2, 6]);
+});

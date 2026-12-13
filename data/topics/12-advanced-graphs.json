@@ -1,0 +1,38 @@
+{
+  "id": "12-advanced-graphs",
+  "title": "Advanced Graphs",
+  "deps": ["09-heap", "11-graphs"],
+  "summary": "Weighted graphs: Dijkstra (heap) for shortest paths with non-negative weights, Bellman-Ford for edge limits / negatives, Prim & Kruskal for minimum spanning trees.",
+  "visualizers": [
+    {"id": "dijkstra", "title": "Dijkstra's shortest path with a min-heap"},
+    {"id": "kruskal", "title": "Minimum spanning tree: Kruskal + Union-Find"}
+  ],
+  "problems": [
+    {"n": 332, "t": "Reconstruct Itinerary", "s": "reconstruct-itinerary", "d": "H", "tier": "nc",
+     "h": ["Eulerian path with Hierholzer's algorithm.", "Sort destinations; DFS consuming edges; add the airport to the route AFTER its edges are used, then reverse.", "adj[from] = sorted dests (as a queue); dfs(a): while adj[a]: dfs(adj[a].pop_smallest); route.add(a); return reverse(route)"]},
+    {"n": 1584, "t": "Min Cost to Connect All Points", "s": "min-cost-to-connect-all-points", "d": "M", "tier": "nc", "rep": true,
+     "h": ["Minimum spanning tree on a complete graph (Prim's).", "Prim: grow the tree from one point; always add the cheapest edge leaving the tree.", "dist[i]=inf; dist[0]=0; repeat n: pick unvisited u with min dist (O(n^2)) or via heap; cost+=dist[u]; relax all v with manhattan(u,v)"]},
+    {"n": 743, "t": "Network Delay Time", "s": "network-delay-time", "d": "M", "tier": "nc", "rep": true,
+     "h": ["Dijkstra from k.", "The answer is the largest shortest-path distance; -1 if a node is unreachable.", "pq=[(0,k)]; while pq: (d,u)=pop; if u visited continue; mark; for (v,w): if d+w<dist[v]: push; return max dist"]},
+    {"n": 778, "t": "Swim in Rising Water", "s": "swim-in-rising-water", "d": "H", "tier": "nc",
+     "h": ["Dijkstra variant: path cost = max height on the path.", "Always expand the lowest-elevation reachable cell (min-heap by max-so-far).", "pq=[(grid[0][0],0,0)]; pop (t,r,c); if goal return t; push neighbours with max(t, grid[nr][nc])"]},
+    {"n": 269, "t": "Alien Dictionary", "s": "alien-dictionary", "d": "H", "tier": "nc", "premium": {"lintcode": 892},
+     "h": ["Build letter edges from adjacent words, then topological sort.", "The first differing character of two adjacent words gives an edge a -> b. A word followed by its own prefix is invalid.", "for each adjacent pair: find first diff -> edge; invalid if w1 longer and w2 is prefix; topo sort; cycle -> ''"]},
+    {"n": 787, "t": "Cheapest Flights Within K Stops", "s": "cheapest-flights-within-k-stops", "d": "M", "tier": "nc",
+     "h": ["Bellman-Ford limited to k+1 rounds.", "Each round relaxes every edge using a COPY of the previous round's distances, so a round adds at most one edge.", "dist[src]=0; repeat k+1: tmp=copy(dist); for (u,v,w): if dist[u]+w<tmp[v]: tmp[v]=dist[u]+w; dist=tmp"]},
+    {"n": 1514, "t": "Path with Maximum Probability", "s": "path-with-maximum-probability", "d": "M", "tier": "core",
+     "h": ["Dijkstra with a MAX-heap and multiplication.", "Probabilities in [0,1] only shrink along a path, so the greedy argument still holds.", "pq=[(1,start)]; pop max; for (v,p): if prob*p > best[v]: update, push"]},
+    {"n": 1631, "t": "Path With Minimum Effort", "s": "path-with-minimum-effort", "d": "M", "tier": "core",
+     "h": ["Dijkstra where path cost = max absolute step.", "Same as Swim in Rising Water with edge weights |h1 - h2|.", "pq by effort; new = max(effort, |h[u]-h[v]|); relax if smaller"]},
+    {"n": 1334, "t": "Find the City With the Smallest Number of Neighbors at a Threshold Distance", "s": "find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance", "d": "M", "tier": "bonus",
+     "h": ["All-pairs shortest paths: Floyd-Warshall.", "n <= 100 so O(n^3) is fine. Count reachable cities within the threshold; prefer the larger index on ties.", "for k: for i: for j: d[i][j]=min(d[i][j], d[i][k]+d[k][j])"]},
+    {"n": 1976, "t": "Number of Ways to Arrive at Destination", "s": "number-of-ways-to-arrive-at-destination", "d": "M", "tier": "bonus",
+     "h": ["Dijkstra + counting shortest paths.", "If you find a strictly shorter path reset ways[v]=ways[u]; if equal add ways[u].", "on relax: if nd<dist[v]: dist=nd; ways[v]=ways[u]; push; elif nd==dist[v]: ways[v]+=ways[u] (mod)"]},
+    {"n": 2290, "t": "Minimum Obstacle Removal to Reach Corner", "s": "minimum-obstacle-removal-to-reach-corner", "d": "H", "tier": "bonus",
+     "h": ["0-1 BFS with a deque.", "Moving into an empty cell costs 0 (push front), into an obstacle costs 1 (push back).", "deque=[(0,0)]; pop front; for nb: w=grid[nb]; if dist+w<best: update; w==0 ? pushFront : pushBack"]},
+    {"n": 1489, "t": "Find Critical and Pseudo-Critical Edges in Minimum Spanning Tree", "s": "find-critical-and-pseudo-critical-edges-in-minimum-spanning-tree", "d": "H", "tier": "bonus",
+     "h": ["Run Kruskal with an edge excluded / forced.", "Critical: excluding it increases MST weight (or disconnects). Pseudo: forcing it keeps the same weight.", "base=mst(); for e: if mst(skip=e)>base critical; elif mst(force=e)==base pseudo"]},
+    {"n": 1192, "t": "Critical Connections in a Network", "s": "critical-connections-in-a-network", "d": "H", "tier": "bonus",
+     "h": ["Tarjan's bridge finding (discovery time + low-link).", "Edge (u,v) is a bridge if low[v] > disc[u]: v's subtree can't reach u or above without it.", "dfs(u,parent): disc=low=time++; for v: if v==parent continue; if !disc[v]: dfs; low[u]=min(low[u],low[v]); if low[v]>disc[u] bridge; else low[u]=min(low[u],disc[v])"]}
+  ]
+}

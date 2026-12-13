@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topic · DSA Practice</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+  <div id="head"></div>
+  <div class="card" style="margin:14px 0;display:flex;gap:14px;flex-wrap:wrap;align-items:center">
+    <label>Tier <select id="f-tier"><option value="">all</option><option value="nc">⭐ NeetCode 150</option><option value="core">➕ core extra</option><option value="bonus">🎁 bonus</option></select></label>
+    <label>Difficulty <select id="f-diff"><option value="">all</option><option value="E">Easy</option><option value="M">Medium</option><option value="H">Hard</option></select></label>
+    <label><input type="checkbox" id="f-hide"> hide solved</label>
+    <span class="muted" id="count" style="margin-left:auto"></span>
+  </div>
+  <div class="card" style="padding:4px 10px;overflow-x:auto"><table class="list" id="tbl"></table></div>
+  <div id="nav" style="display:flex;justify-content:space-between;margin-top:16px"></div>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+App.topbar("home");
+const h = App.h;
+const tid = new URLSearchParams(location.search).get("t") || App.topics[0].id;
+const t = App.topicById[tid] || App.topics[0];
+const idx = App.topics.indexOf(t);
+document.title = t.title + " · DSA Practice";
+
+function head() {
+  const pr = App.topicProgress(t);
+  document.getElementById("head").replaceChildren(
+    h("div", { class: "muted", style: "font-size:.85rem" }, h("a", { href: "index.html" }, "Roadmap"), ` · Topic ${idx + 1} of ${App.topics.length}`,
+      t.deps.length ? " · after: " : "", ...t.deps.map((d, k) => [k ? ", " : "", h("a", { href: App.topicUrl(App.topicById[d]) }, App.topicById[d].title)])),
+    h("h1", {}, t.title),
+    h("p", { style: "max-width:860px" }, t.summary),
+    h("div", { style: "display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px" },
+      h("a", { class: "btn primary", href: App.theoryUrl(t), target: "_blank" }, "📖 Read the theory first ↗"),
+      ...t.visualizers.map((v) => h("a", { class: "btn", href: App.vizUrl(v.id) }, "▶ " + v.title))),
+    h("div", { style: "display:flex;align-items:center;gap:10px;max-width:420px" }, h("div", { class: "progress", style: "flex:1" }, h("div", { style: `width:${pr.pct}%` })), h("span", { class: "muted" }, `${pr.done}/${pr.total}`)));
+}
+
+function hintBox(p) {
+  const box = h("div", { class: "hint-box" });
+  let shown = 0;
+  const labels = ["1 · Pattern", "2 · Key idea", "3 · Pseudo-code"];
+  const more = h("button", { class: "btn", style: "font-size:.8rem;padding:2px 8px" }, "show hint 1");
+  more.onclick = () => {
+    if (shown >= 3) return;
+    box.insertBefore(h("div", { class: "h" }, h("b", {}, labels[shown] + ": "), shown === 2 ? h("pre", {}, p.h[2]) : p.h[shown]), more);
+    shown++;
+    if (shown === 3) more.remove(); else more.textContent = "show hint " + (shown + 1);
+  };
+  box.append(more);
+  return box;
+}
+
+function row(p) {
+  const solved = App.isSolved(p.n);
+  const rec = App.state.solved[p.n];
+  const box = hintBox(p);
+  const cb = h("input", { type: "checkbox", title: "Mark solved" });
+  cb.checked = solved;
+  cb.onchange = () => { App.toggleSolved(p.n, cb.checked); render(); head(); };
+  let review = "";
+  if (rec) {
+    const k = rec.reviews.length;
+    review = k >= App.REVIEW_OFFSETS.length ? "✔ all reviews done" : `review #${k + 1} (${App.REVIEW_LANGS[k]}) on ${App.pretty(App.addDays(rec.date, App.REVIEW_OFFSETS[k]))}`;
+  }
+  return h("tr", { class: solved ? "done" : "" },
+    h("td", {}, cb),
+    h("td", { class: "muted" }, p.n),
+    h("td", {}, h("a", { href: p.url, target: "_blank" }, p.t), p.premium ? h("span", { class: "muted", style: "font-size:.8rem" }, " 🔒 ", h("a", { href: `https://www.lintcode.com/problem/${p.premium.lintcode}/`, target: "_blank" }, `LintCode ${p.premium.lintcode}`)) : "",
+      h("div", { class: "muted", style: "font-size:.78rem" }, review), box),
+    h("td", {}, App.pill(p.d, App.diffName[p.d])),
+    h("td", {}, App.pill(p.tier, { nc: "⭐ NC150", core: "➕ core", bonus: "🎁 bonus" }[p.tier])),
+    h("td", { style: "white-space:nowrap;font-size:.88rem" }, h("a", { href: App.practiceUrl(t, p), target: "_blank" }, "your code"), p.rep ? [" · ", h("a", { href: App.solvedUrl(t, p), target: "_blank" }, "✅ solution")] : ""));
+}
+
+function render() {
+  const tier = document.getElementById("f-tier").value, diff = document.getElementById("f-diff").value, hide = document.getElementById("f-hide").checked;
+  const list = t.problems.filter((p) => (!tier || p.tier === tier) && (!diff || p.d === diff) && (!hide || !App.isSolved(p.n)));
+  document.getElementById("count").textContent = `${list.length} shown`;
+  document.getElementById("tbl").replaceChildren(h("tr", {}, ["✓", "#", "Problem", "Difficulty", "Tier", "Code"].map((x) => h("th", {}, x))), ...list.map(row));
+}
+["f-tier", "f-diff", "f-hide"].forEach((id) => (document.getElementById(id).onchange = render));
+const prev = App.topics[idx - 1], next = App.topics[idx + 1];
+document.getElementById("nav").append(prev ? h("a", { class: "btn", href: App.topicUrl(prev) }, "← " + prev.title) : h("span"), next ? h("a", { class: "btn", href: App.topicUrl(next) }, next.title + " →") : h("span"));
+head(); render();
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{
+  "id": "16-intervals",
+  "title": "Intervals",
+  "deps": ["09-heap"],
+  "summary": "Sort by start (or end), then sweep left to right deciding merge / keep / remove. Line sweep and min-heaps handle overlaps over time.",
+  "visualizers": [
+    {"id": "merge-intervals", "title": "Merge Intervals on a timeline"},
+    {"id": "meeting-rooms", "title": "Meeting Rooms II: sweep line with a min-heap"}
+  ],
+  "problems": [
+    {"n": 57, "t": "Insert Interval", "s": "insert-interval", "d": "M", "tier": "nc",
+     "h": ["Three phases: before, overlapping, after.", "Add intervals ending before the new one; merge all overlapping into it; add the rest.", "while a[i].end<new.start add; while a[i].start<=new.end: new=merge; add new; add rest"]},
+    {"n": 56, "t": "Merge Intervals", "s": "merge-intervals", "d": "M", "tier": "nc", "rep": true,
+     "h": ["Sort by start; compare with the last merged interval.", "If the next start <= last end they overlap: extend the end. Otherwise start a new interval.", "sort; for iv: if res and iv.start<=res.last.end: res.last.end=max(res.last.end, iv.end) else res.add(iv)"]},
+    {"n": 435, "t": "Non-overlapping Intervals", "s": "non-overlapping-intervals", "d": "M", "tier": "nc", "rep": true,
+     "h": ["Greedy: keep the interval that ENDS first.", "When two overlap, removing the one that ends later leaves the most room for the rest.", "sort by end; end=-inf; for iv: if iv.start>=end: end=iv.end else removed++"]},
+    {"n": 252, "t": "Meeting Rooms", "s": "meeting-rooms", "d": "E", "tier": "nc", "premium": {"lintcode": 920},
+     "h": ["Sort by start, check neighbours.", "Any overlap between consecutive meetings means one person can't attend all.", "sort; for i>0: if a[i].start<a[i-1].end return false"]},
+    {"n": 253, "t": "Meeting Rooms II", "s": "meeting-rooms-ii", "d": "M", "tier": "nc", "premium": {"lintcode": 919},
+     "h": ["Min-heap of end times (or two sorted arrays of starts/ends).", "Rooms needed = max number of meetings happening at once.", "sort by start; heap; for m: if heap and heap.top<=m.start pop; push m.end; best=max(best,size)"]},
+    {"n": 1851, "t": "Minimum Interval to Include Each Query", "s": "minimum-interval-to-include-each-query", "d": "H", "tier": "nc",
+     "h": ["Offline: sort intervals and queries, min-heap of (size, end).", "For each query (in increasing order) push intervals that started; pop those that already ended; the top is the smallest.", "for q in sorted: while i<n and iv[i].l<=q push (size,r); while heap.top.r<q pop; ans[q]=top.size or -1"]},
+    {"n": 228, "t": "Summary Ranges", "s": "summary-ranges", "d": "E", "tier": "core",
+     "h": ["Extend a run while the next number is +1.", "Emit 'a->b' or 'a' when the run breaks.", "i=0; while i<n: j=i; while j+1<n and a[j+1]==a[j]+1: j++; emit; i=j+1"]},
+    {"n": 452, "t": "Minimum Number of Arrows to Burst Balloons", "s": "minimum-number-of-arrows-to-burst-balloons", "d": "M", "tier": "core",
+     "h": ["Sort by end; shoot at the end of the first balloon.", "That arrow bursts everything that starts <= that end.", "sort by end; arrows=0; pos=-inf; for b: if b.start>pos: arrows++; pos=b.end"]},
+    {"n": 986, "t": "Interval List Intersections", "s": "interval-list-intersections", "d": "M", "tier": "core",
+     "h": ["Two pointers over both lists.", "Intersection = [max(starts), min(ends)] if valid. Advance the one that ends first.", "while i,j: lo=max; hi=min; if lo<=hi add; if A[i].end<B[j].end i++ else j++"]},
+    {"n": 1288, "t": "Remove Covered Intervals", "s": "remove-covered-intervals", "d": "M", "tier": "bonus",
+     "h": ["Sort by start asc, end desc.", "Then an interval is covered iff its end <= the max end seen so far.", "sort; maxEnd=0; for iv: if iv.end>maxEnd: count++; maxEnd=iv.end"]},
+    {"n": 729, "t": "My Calendar I", "s": "my-calendar-i", "d": "M", "tier": "bonus",
+     "h": ["Sorted map (TreeMap) of start -> end.", "Check the previous booking (floor) and the next booking (ceiling) for overlap.", "prev=floor(start); next=ceiling(start); if prev and prev.end>start false; if next and next.start<end false; put"]},
+    {"n": 1094, "t": "Car Pooling", "s": "car-pooling", "d": "M", "tier": "bonus",
+     "h": ["Difference array / line sweep.", "+passengers at from, -passengers at to; the running sum must never exceed capacity.", "diff[from]+=p; diff[to]-=p; running prefix sum > cap -> false"]},
+    {"n": 352, "t": "Data Stream as Disjoint Intervals", "s": "data-stream-as-disjoint-intervals", "d": "H", "tier": "bonus",
+     "h": ["Sorted map of start -> end; merge with neighbours on insert.", "A new value can join the interval on its left, on its right, both, or neither.", "lo=floorEntry(v); hi=higherEntry(v); cases: inside lo -> skip; join both; extend lo; extend hi (rekey); new"]}
+  ]
+}

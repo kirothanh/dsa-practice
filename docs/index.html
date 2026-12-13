@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSA Practice · Roadmap</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+  <h1>DSA Practice Roadmap</h1>
+  <p class="muted" style="max-width:820px">A NeetCode-style path through 18 topics: <b>theory first</b> (with interactive, step-by-step visualizers), then problems ordered from the
+  pattern's core to its variations. ⭐ NeetCode 150 · ➕ core extras · 🎁 bonus. Solve in <b>Java</b>; re-solve in <b>JavaScript / Python</b> on review days.</p>
+
+  <div class="grid-cards" id="stats" style="margin:16px 0"></div>
+
+  <h2>Roadmap</h2>
+  <div class="card roadmap" style="overflow-x:auto"><div id="roadmap"></div>
+    <p class="muted" style="font-size:.85rem;margin:6px 0 0">Arrows show prerequisites. The bar shows your progress on ⭐ + ➕ problems. Click a topic to open it.</p></div>
+
+  <h2>Topics</h2>
+  <div class="grid-cards" id="topics"></div>
+
+  <h2>Your progress data</h2>
+  <div class="card">
+    <p style="margin-top:0">Progress is saved in this browser (localStorage). Export it as a backup, or to move to another device, or commit it to your repo.</p>
+    <button class="btn" id="export">⬇ Export progress</button>
+    <label class="btn">⬆ Import progress<input type="file" id="import" accept="application/json" hidden></label>
+  </div>
+  <div class="footer">Built for practice. Problems link to <a href="https://leetcode.com">LeetCode</a>; roadmap order inspired by <a href="https://neetcode.io/roadmap">NeetCode</a>.</div>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+App.topbar("home");
+const h = App.h;
+
+// ---- stats
+function stats() {
+  const all = App.topics.flatMap((t) => t.problems);
+  const sched = all.filter((p) => p.tier !== "bonus");
+  const solved = all.filter((p) => App.isSolved(p.n)).length;
+  const solvedSched = sched.filter((p) => App.isSolved(p.n)).length;
+  const due = App.dueReviews();
+  const cal = App.calendar();
+  const today = App.today();
+  const todayDay = cal.find((d) => d.date === today);
+  const card = (title, big, sub) => h("div", { class: "card" }, h("div", { class: "muted", style: "font-size:.8rem;text-transform:uppercase;letter-spacing:.04em" }, title), h("div", { style: "font-size:1.6rem;font-weight:700" }, big), sub);
+  const el = document.getElementById("stats");
+  el.replaceChildren(
+    card("Solved", `${solved} / ${all.length}`, h("div", { class: "progress" }, h("div", { style: `width:${(solved / all.length) * 100}%` }))),
+    card("Scheduled (⭐ + ➕)", `${solvedSched} / ${sched.length}`, h("div", { class: "progress" }, h("div", { style: `width:${(solvedSched / sched.length) * 100}%` }))),
+    card("Reviews due", String(due.length), h("a", { href: "plan.html" }, due.length ? "Review now →" : "Nothing due 🎉")),
+    card("Today", todayDay ? (todayDay.type === "new" ? `${todayDay.items.length} new problems` : todayDay.type === "review" ? "Review day" : "Rest day") : today < cal[0].date ? "Not started" : "Plan finished",
+      h("a", { href: "plan.html" }, todayDay ? `Week ${todayDay.week} → open plan` : `Starts ${App.pretty(cal[0].date)} → change in plan`)));
+}
+
+// ---- roadmap
+const POS = {
+  "01-arrays-hashing": [3, 0], "02-two-pointers": [1.6, 1], "04-stack": [4.4, 1],
+  "05-binary-search": [0.5, 2], "03-sliding-window": [2, 2], "06-linked-list": [3.5, 2],
+  "07-trees": [2, 3], "08-tries": [0.5, 4], "09-heap": [2, 4], "10-backtracking": [4, 4],
+  "16-intervals": [0, 5], "15-greedy": [1.25, 5], "12-advanced-graphs": [2.5, 5], "11-graphs": [3.75, 5], "13-1d-dp": [5, 5],
+  "14-2d-dp": [4.3, 6], "17-bit-manipulation": [5.6, 6], "18-math-geometry": [5, 7],
+};
+function roadmap() {
+  const NS = "http://www.w3.org/2000/svg";
+  const s = (tag, a, ...k) => { const e = document.createElementNS(NS, tag); for (const [x, y] of Object.entries(a || {})) e.setAttribute(x, y); k.forEach((c) => e.append(c)); return e; };
+  const UX = 165, UY = 92, BW = 150, BH = 54, PAD = 12;
+  const W = 5.6 * UX + BW + PAD * 2, H = 7 * UY + BH + PAD * 2;
+  const svg = s("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}` });
+  svg.append(s("defs", {}, s("marker", { id: "rmarrow", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: "auto" }, s("path", { d: "M0,0 L10,5 L0,10 z", fill: "var(--dim)" }))));
+  const xy = (id) => ({ x: POS[id][0] * UX + PAD, y: POS[id][1] * UY + PAD });
+  for (const t of App.topics) for (const d of t.deps) {
+    const a = xy(d), b = xy(t.id);
+    const x1 = a.x + BW / 2, y1 = a.y + BH, x2 = b.x + BW / 2, y2 = b.y;
+    svg.append(s("path", { class: "rm-edge", d: `M${x1},${y1} C${x1},${(y1 + y2) / 2} ${x2},${(y1 + y2) / 2} ${x2},${y2 - 2}`, "marker-end": "url(#rmarrow)" }));
+  }
+  App.topics.forEach((t, i) => {
+    const { x, y } = xy(t.id);
+    const pr = App.topicProgress(t, ["nc", "core"]);
+    const g = s("a", { href: App.topicUrl(t), class: "rm-node" + (pr.pct === 100 ? " complete" : "") });
+    g.append(s("rect", { class: "box", x, y, width: BW, height: BH, rx: 9 }));
+    const title = s("text", { x: x + BW / 2, y: y + 22, "text-anchor": "middle" }); title.textContent = t.title.replace("Dynamic Programming", "DP").replace(" / Priority Queue", " / PQ");
+    const sub = s("text", { class: "rm-sub", x: x + BW / 2, y: y + 37, "text-anchor": "middle" }); sub.textContent = `${i + 1} · ${pr.done}/${pr.total}`;
+    g.append(title, sub, s("rect", { class: "bar-bg", x: x + 12, y: y + 43, width: BW - 24, height: 5, rx: 2.5 }), s("rect", { class: "bar-fg", x: x + 12, y: y + 43, width: ((BW - 24) * pr.pct) / 100, height: 5, rx: 2.5 }));
+    svg.append(g);
+  });
+  document.getElementById("roadmap").replaceChildren(svg);
+}
+
+// ---- topic cards
+function topics() {
+  document.getElementById("topics").replaceChildren(...App.topics.map((t, i) => {
+    const pr = App.topicProgress(t);
+    return h("div", { class: "card" },
+      h("div", { class: "muted", style: "font-size:.8rem" }, `Topic ${i + 1} · ${t.problems.length} problems`),
+      h("h3", { style: "margin:.2em 0 .4em" }, h("a", { href: App.topicUrl(t) }, t.title)),
+      h("p", { style: "margin:0 0 10px;font-size:.92rem" }, t.summary),
+      h("div", { class: "progress", style: "margin-bottom:8px" }, h("div", { style: `width:${pr.pct}%` })),
+      h("div", { style: "display:flex;gap:10px;flex-wrap:wrap;font-size:.9rem" },
+        h("a", { href: App.topicUrl(t) }, `Problems (${pr.done}/${pr.total})`), h("a", { href: App.theoryUrl(t), target: "_blank" }, "Theory ↗"),
+        ...t.visualizers.map((v) => h("a", { href: App.vizUrl(v.id), title: v.title }, "▶ " + v.title.split(":")[0]))));
+  }));
+}
+document.getElementById("export").onclick = App.export;
+document.getElementById("import").onchange = (e) => e.target.files[0] && App.import(e.target.files[0], () => location.reload());
+stats(); roadmap(); topics();
+</script>
+</body>
+</html>

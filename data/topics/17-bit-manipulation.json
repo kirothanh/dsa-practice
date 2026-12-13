@@ -1,0 +1,41 @@
+{
+  "id": "17-bit-manipulation",
+  "title": "Bit Manipulation",
+  "deps": ["13-1d-dp"],
+  "summary": "Numbers are bit vectors. XOR cancels pairs, n & (n-1) drops the lowest set bit, shifts multiply/divide by 2, masks test or set individual bits.",
+  "visualizers": [
+    {"id": "bits", "title": "Bit operations playground: XOR, n & (n-1), shifts"}
+  ],
+  "problems": [
+    {"n": 136, "t": "Single Number", "s": "single-number", "d": "E", "tier": "nc", "rep": true,
+     "h": ["XOR everything.", "x ^ x = 0 and x ^ 0 = x, and XOR is order-independent, so pairs cancel.", "res=0; for x: res^=x; return res"]},
+    {"n": 191, "t": "Number of 1 Bits", "s": "number-of-1-bits", "d": "E", "tier": "nc",
+     "h": ["n & (n-1) clears the lowest set bit.", "Count how many times you can clear a bit before n becomes 0.", "cnt=0; while n: n&=n-1; cnt++  (Java: use n != 0 with >>> semantics for unsigned)"]},
+    {"n": 338, "t": "Counting Bits", "s": "counting-bits", "d": "E", "tier": "nc", "rep": true,
+     "h": ["DP on bits: bits[i] = bits[i >> 1] + (i & 1).", "Shifting right drops the last bit; you already know the count for the shifted number.", "res[0]=0; for i=1..n: res[i]=res[i>>1]+(i&1)"]},
+    {"n": 190, "t": "Reverse Bits", "s": "reverse-bits", "d": "E", "tier": "nc",
+     "h": ["Take bits from the right of n, push them into the right of res.", "32 iterations: res = (res << 1) | (n & 1); n >>>= 1.", "res=0; repeat 32: res=(res<<1)|(n&1); n>>>=1; return res"]},
+    {"n": 268, "t": "Missing Number", "s": "missing-number", "d": "E", "tier": "nc",
+     "h": ["XOR indices with values (or sum formula).", "XOR of 0..n and all values leaves exactly the missing one.", "res=n; for i: res ^= i ^ nums[i]; return res"]},
+    {"n": 371, "t": "Sum of Two Integers", "s": "sum-of-two-integers", "d": "M", "tier": "nc",
+     "h": ["XOR = sum without carry; AND << 1 = carry.", "Repeat until there is no carry. In Java ints wrap naturally; in Python mask to 32 bits.", "while b!=0: carry=(a&b)<<1; a=a^b; b=carry; return a"]},
+    {"n": 7, "t": "Reverse Integer", "s": "reverse-integer", "d": "M", "tier": "nc",
+     "h": ["Pop digits with % and /, check overflow BEFORE pushing.", "The result must stay in [-2^31, 2^31-1] or you return 0.", "while x: d=x%10 (truncate toward 0); x/=10; if res > MAX/10 or (res==MAX/10 and d>7) return 0 (same for MIN); res=res*10+d"]},
+    {"n": 67, "t": "Add Binary", "s": "add-binary", "d": "E", "tier": "core",
+     "h": ["Add from the right with a carry.", "Same as decimal addition, base 2.", "i,j at ends; carry=0; while i>=0 or j>=0 or carry: s=carry+bits; out.add(s%2); carry=s/2; reverse"]},
+    {"n": 231, "t": "Power of Two", "s": "power-of-two", "d": "E", "tier": "core",
+     "h": ["A power of two has exactly one set bit.", "n > 0 and n & (n-1) == 0.", "return n>0 && (n&(n-1))==0"]},
+    {"n": 461, "t": "Hamming Distance", "s": "hamming-distance", "d": "E", "tier": "bonus",
+     "h": ["XOR marks differing bits; count them.", "popcount(x ^ y).", "z=x^y; count bits of z"]},
+    {"n": 1356, "t": "Sort Integers by The Number of 1 Bits", "s": "sort-integers-by-the-number-of-1-bits", "d": "E", "tier": "bonus",
+     "h": ["Sort with a key (bitCount, value).", "Java: Integer.bitCount; Python: bin(x).count('1'); JS: write a popcount.", "sort by (popcount(x), x)"]},
+    {"n": 137, "t": "Single Number II", "s": "single-number-ii", "d": "M", "tier": "core",
+     "h": ["Count each bit position modulo 3.", "Bits of numbers that appear 3 times sum to a multiple of 3 in every position.", "for b in 0..31: s=sum((x>>b)&1); if s%3: res|=1<<b (fix sign in Python)"]},
+    {"n": 260, "t": "Single Number III", "s": "single-number-iii", "d": "M", "tier": "bonus",
+     "h": ["XOR all -> a^b; split by any set bit of it.", "The lowest set bit (x & -x) differs between a and b, so it separates them into two groups.", "x=xor all; low=x&-x; for n: if n&low a^=n else b^=n"]},
+    {"n": 201, "t": "Bitwise AND of Numbers Range", "s": "bitwise-and-of-numbers-range", "d": "M", "tier": "bonus",
+     "h": ["The answer is the common binary prefix of left and right.", "Any bit below the first difference flips somewhere in the range, so it becomes 0.", "shift=0; while l!=r: l>>=1; r>>=1; shift++; return l<<shift"]},
+    {"n": 89, "t": "Gray Code", "s": "gray-code", "d": "M", "tier": "bonus",
+     "h": ["Formula: g(i) = i ^ (i >> 1).", "Or build by reflection: prefix 0 to the list and 1 to the reversed list.", "for i in 0..2^n-1: res.add(i ^ (i>>1))"]}
+  ]
+}

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visualizer · DSA Practice</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+  <div id="head"></div>
+  <div id="app"></div>
+  <p class="muted" style="font-size:.85rem;margin-top:14px">Keys: <kbd>←</kbd> <kbd>→</kbd> step · <kbd>Space</kbd> play/pause · <kbd>Home</kbd>/<kbd>End</kbd> first/last. Edit the inputs and press <b>Run</b> (or Enter) to visualize your own test case; the URL updates so you can bookmark it.</p>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script src="viz/engine.js"></script>
+<script>
+  App.topbar("viz");
+  const id = new URLSearchParams(location.search).get("id") || "two-sum-hashmap";
+  const head = document.getElementById("head");
+  V._onRegister = (def) => {
+    const t = App.topicById[def.topic];
+    document.title = def.title + " · DSA Practice";
+    head.append(
+      App.h("div", { class: "muted", style: "font-size:.85rem" },
+        t ? App.h("a", { href: App.topicUrl(t) }, t.title) : "", t ? " · " : "",
+        t ? App.h("a", { href: App.theoryUrl(t), target: "_blank" }, "theory ↗") : "", " · ",
+        App.h("a", { href: App.base + "visualizers.html" }, "all visualizers")),
+      App.h("h1", {}, def.title),
+      App.h("div", { class: "card", style: "margin-bottom:14px", html: def.intro || "" }));
+    V.mount(def, document.getElementById("app"));
+  };
+  const sc = document.createElement("script");
+  sc.src = "viz/algos/" + encodeURIComponent(id) + ".js";
+  sc.onerror = () => head.append(App.h("p", { class: "viz-error" }, "Unknown visualizer: " + id));
+  document.body.append(sc);
+</script>
+</body>
+</html>

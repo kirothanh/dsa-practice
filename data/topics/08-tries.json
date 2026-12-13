@@ -1,0 +1,27 @@
+{
+  "id": "08-tries",
+  "title": "Tries",
+  "deps": ["07-trees"],
+  "summary": "A prefix tree: each edge is a character, so all words sharing a prefix share a path. Insert/search cost O(word length).",
+  "visualizers": [
+    {"id": "trie", "title": "Trie insert / search / startsWith"}
+  ],
+  "problems": [
+    {"n": 208, "t": "Implement Trie (Prefix Tree)", "s": "implement-trie-prefix-tree", "d": "M", "tier": "nc", "rep": true,
+     "h": ["Node = children[26] (or map) + isEnd flag.", "Insert creates missing nodes along the path; search checks isEnd at the last node; startsWith only needs the path.", "insert: n=root; for c: n=n.child[c] ||= new; n.end=true. walk(s): follow children or return null"]},
+    {"n": 211, "t": "Design Add and Search Words Data Structure", "s": "design-add-and-search-words-data-structure", "d": "M", "tier": "nc", "rep": true,
+     "h": ["Trie + DFS for the '.' wildcard.", "A '.' must try every child at that position; normal letters follow one child.", "dfs(i, node): if i==len return node.end; c=w[i]; if c=='.': any(dfs(i+1,ch) for ch in children) else dfs(i+1, child[c])"]},
+    {"n": 212, "t": "Word Search II", "s": "word-search-ii", "d": "H", "tier": "nc",
+     "h": ["Build a trie of words, DFS the board following trie edges.", "The trie prunes paths that are not a prefix of any word. Store the word at its end node and remove it once found.", "for each cell dfs(r,c,root): ch=board[r][c]; node=node.child[ch]; if !node return; if node.word: add, node.word=null; mark, recurse 4 dirs, unmark"]},
+    {"n": 720, "t": "Longest Word in Dictionary", "s": "longest-word-in-dictionary", "d": "M", "tier": "core",
+     "h": ["Trie + DFS only through nodes that end a word.", "A word qualifies if every prefix is also a word: every node on its path has isEnd.", "insert all; dfs from root only into children with end=true; track the longest (lexicographically smallest on ties)"]},
+    {"n": 648, "t": "Replace Words", "s": "replace-words", "d": "M", "tier": "core",
+     "h": ["Trie of roots; for each word walk until the first isEnd.", "The shortest root is the first end marker you meet while walking.", "for w: n=root; for i,c: if !n.child[c] break; n=n.child[c]; if n.end: replace w with w[:i+1]; break"]},
+    {"n": 1268, "t": "Search Suggestions System", "s": "search-suggestions-system", "d": "M", "tier": "core",
+     "h": ["Sort + binary search (or a trie storing up to 3 suggestions per node).", "After sorting, all words with a prefix form a contiguous block; take the first 3.", "sort; for each prefix: i=lowerBound(prefix); take words[i..i+2] that start with prefix"]},
+    {"n": 677, "t": "Map Sum Pairs", "s": "map-sum-pairs", "d": "M", "tier": "bonus",
+     "h": ["Trie where each node stores the sum of values below it.", "On insert add delta = val - oldVal(key) to every node on the path.", "insert(k,v): d=v-map.get(k,0); map[k]=v; for c in k: node=child; node.sum+=d. sum(p): node at p .sum"]},
+    {"n": 421, "t": "Maximum XOR of Two Numbers in an Array", "s": "maximum-xor-of-two-numbers-in-an-array", "d": "M", "tier": "bonus",
+     "h": ["Binary trie over bits (from bit 31 down).", "For each number greedily walk to the opposite bit when possible: a 1 in a higher bit beats everything below.", "insert all; for x: n=root; cur=0; for b=31..0: want=1-bit(x,b); if n.child[want]: cur|=1<<b; n=child[want] else n=child[1-want]"]}
+  ]
+}

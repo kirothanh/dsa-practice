@@ -1,0 +1,21 @@
+/**
+ * @param {number[][]} matrix
+ * @return {void} Do not return anything, modify matrix in-place instead.
+ */
+var rotate = function (m) {
+  const n = m.length;
+  for (let r = 0; r < n; r++)
+    for (let c = r + 1; c < n; c++) [m[r][c], m[c][r]] = [m[c][r], m[r][c]];
+  for (const row of m) row.reverse();
+};
+
+const test = require("node:test");
+const assert = require("node:assert");
+test("Rotate Image", () => {
+  const a = [[1, 2, 3], [4, 5, 6], [7, 8, 9]];
+  rotate(a);
+  assert.deepStrictEqual(a, [[7, 4, 1], [8, 5, 2], [9, 6, 3]]);
+  const b = [[5, 1, 9, 11], [2, 4, 8, 10], [13, 3, 6, 7], [15, 14, 12, 16]];
+  rotate(b);
+  assert.deepStrictEqual(b, [[15, 13, 2, 5], [14, 3, 4, 1], [12, 6, 8, 9], [16, 7, 10, 11]]);
+});

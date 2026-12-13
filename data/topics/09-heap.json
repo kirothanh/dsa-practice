@@ -1,0 +1,43 @@
+{
+  "id": "09-heap",
+  "title": "Heap / Priority Queue",
+  "deps": ["07-trees"],
+  "summary": "A complete binary tree stored in an array that always gives you the min (or max) in O(1) and updates in O(log n). The go-to for top-k, k-way merge and 'repeatedly take the best'.",
+  "visualizers": [
+    {"id": "heap", "title": "Min-heap push / pop (sift up / sift down)"}
+  ],
+  "problems": [
+    {"n": 703, "t": "Kth Largest Element in a Stream", "s": "kth-largest-element-in-a-stream", "d": "E", "tier": "nc",
+     "h": ["Min-heap of size k.", "Keep only the k largest values; the smallest of them (heap top) is the k-th largest.", "add(v): push v; if size>k pop; return top"]},
+    {"n": 1046, "t": "Last Stone Weight", "s": "last-stone-weight", "d": "E", "tier": "nc",
+     "h": ["Max-heap simulation.", "Pop the two heaviest; push back their difference if non-zero.", "while size>1: y=pop; x=pop; if y!=x push y-x; return top or 0"]},
+    {"n": 973, "t": "K Closest Points to Origin", "s": "k-closest-points-to-origin", "d": "M", "tier": "nc",
+     "h": ["Max-heap of size k keyed by squared distance (or quickselect).", "Pop the farthest whenever the heap grows past k; no need for sqrt.", "for p: push (dist2(p), p); if size>k pop; return heap contents"]},
+    {"n": 215, "t": "Kth Largest Element in an Array", "s": "kth-largest-element-in-an-array", "d": "M", "tier": "nc", "rep": true,
+     "h": ["Min-heap of size k (O(n log k)) or quickselect (O(n) average).", "Same idea as the stream version, applied to a fixed array.", "for x: push x; if size>k pop; return top"]},
+    {"n": 621, "t": "Task Scheduler", "s": "task-scheduler", "d": "M", "tier": "nc",
+     "h": ["Greedy: the most frequent task decides the frame (math), or max-heap + cooldown queue.", "Frames: (maxFreq-1) * (n+1) + countOfTasksWithMaxFreq; answer is max(that, total tasks).", "f=max freq; c=#tasks with f; return max(len(tasks), (f-1)*(n+1)+c)"]},
+    {"n": 355, "t": "Design Twitter", "s": "design-twitter", "d": "M", "tier": "nc",
+     "h": ["Per-user tweet lists + k-way merge with a heap.", "Each followee's list is sorted by time; merge the most recent 10 via a max-heap on timestamp.", "getNewsFeed: push latest tweet of each followee (and self); pop 10 times, pushing the previous tweet of that user"]},
+    {"n": 295, "t": "Find Median from Data Stream", "s": "find-median-from-data-stream", "d": "H", "tier": "nc", "rep": true,
+     "h": ["Two heaps: max-heap for the lower half, min-heap for the upper half.", "Keep sizes balanced (lower may have one extra); the median is at the tops.", "add(x): push to lo; move lo.top to hi; if hi.size>lo.size move hi.top to lo. median: lo.size>hi.size ? lo.top : (lo.top+hi.top)/2"]},
+    {"n": 2558, "t": "Take Gifts From the Richest Pile", "s": "take-gifts-from-the-richest-pile", "d": "E", "tier": "core",
+     "h": ["Max-heap simulation.", "k times: pop the largest pile, push back floor(sqrt(pile)).", "repeat k: x=pop; push floor(sqrt(x)); return sum(heap)"]},
+    {"n": 451, "t": "Sort Characters By Frequency", "s": "sort-characters-by-frequency", "d": "M", "tier": "bonus",
+     "h": ["Count + max-heap (or bucket sort).", "Pop characters by frequency and append c * freq.", "cnt; heap by -freq; while heap: (f,c)=pop; out+=c*f"]},
+    {"n": 692, "t": "Top K Frequent Words", "s": "top-k-frequent-words", "d": "M", "tier": "core",
+     "h": ["Count + heap with a custom comparator.", "Order: higher frequency first; on ties, lexicographically smaller first.", "min-heap of size k with comparator (freq asc, word desc); pop all and reverse"]},
+    {"n": 767, "t": "Reorganize String", "s": "reorganize-string", "d": "M", "tier": "core",
+     "h": ["Greedy with a max-heap: always place the most frequent char that isn't the previous one.", "Hold back the char you just used for one round, then push it back.", "prev=null; while heap: (f,c)=pop; out+=c; if prev push prev; prev = f-1>0 ? (f-1,c) : null; if out shorter -> ''"]},
+    {"n": 1985, "t": "Find the Kth Largest Integer in the Array", "s": "find-the-kth-largest-integer-in-the-array", "d": "M", "tier": "bonus",
+     "h": ["Heap with a string-number comparator.", "Compare by length first, then lexicographically.", "min-heap of size k with cmp(a,b)= len(a)!=len(b) ? len(a)-len(b) : a.compareTo(b)"]},
+    {"n": 1834, "t": "Single-Threaded CPU", "s": "single-threaded-cpu", "d": "M", "tier": "bonus",
+     "h": ["Sort by enqueue time + min-heap of available tasks by (processing time, index).", "Advance time; push every task that has arrived; if none is available jump time to the next arrival.", "while: push arrived; if heap empty time=next enqueue; else (p,i)=pop; time+=p; order.add(i)"]},
+    {"n": 1405, "t": "Longest Happy String", "s": "longest-happy-string", "d": "M", "tier": "bonus",
+     "h": ["Greedy max-heap like Reorganize String.", "Use the most frequent char unless the last two characters already equal it; then use the second most frequent.", "while heap: (f,c)=pop; if last two==c: if heap empty break; use second; push first back; else use c"]},
+    {"n": 502, "t": "IPO", "s": "ipo", "d": "H", "tier": "bonus",
+     "h": ["Sort projects by capital + max-heap of profits you can afford.", "Each round unlock every project with capital <= w, then take the most profitable one.", "sort by cap; repeat k: while i<n and cap[i]<=w push profit[i++]; if heap empty break; w+=pop"]},
+    {"n": 480, "t": "Sliding Window Median", "s": "sliding-window-median", "d": "H", "tier": "bonus",
+     "h": ["Two heaps + lazy deletion (or a balanced tree / sorted list).", "Mark outgoing elements as 'to delete' and remove them only when they reach a heap top.", "like Median from Data Stream; on slide: mark a[i-k] deleted, rebalance by effective sizes, prune tops"]}
+  ]
+}
